@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>3 Bros Pizza — Editable (Admin locked)</title>
+  <meta name="description" content="3 Bros Pizza — client-only site. Admin unlock with Ctrl+Shift+A (password:2244)." />
+  <style>
+    :root{
+      --red:#d92525; --black:#111; --yellow:#ffbf00; --bg:#fff8f2; --muted:#666;
+      --card-shadow: 0 6px 22px rgba(17,17,17,0.12);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Arial,Helvetica;background:linear-gradient(180deg,#fff 0%, #fff8f2 100%);color:var(--black);padding-bottom:90px}
+    a{color:inherit;text-decoration:none}
+    .nav{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:rgba(255,255,255,0.94);backdrop-filter:blur(6px);border-bottom:1px solid rgba(0,0,0,0.04)}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo-wrap{width:56px;height:56px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--red),var(--yellow));cursor:pointer}
+    .logo-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+    .brand h1{margin:0;font-size:18px}
+    .nav-actions{display:flex;gap:8px;align-items:center}
+    .btn{padding:10px 14px;border-radius:10px;background:var(--red);color:white;border:0;cursor:pointer;font-weight:700}
+    .btn.ghost{background:transparent;color:var(--red);border:1px solid rgba(217,37,37,0.12)}
+    .hero{padding:22px}
+    .hero-title{font-size:26px;font-weight:800;margin:0}
+    .slider{max-width:1100px;margin:12px auto;border-radius:12px;overflow:hidden;box-shadow:var(--card-shadow)}
+    .slides{display:flex;transition:transform .6s}
+    .slide{min-width:100%;display:flex;gap:14px;align-items:center;padding:14px;background:#fff}
+    .media{width:220px;height:140px;border-radius:10px;background-size:cover;background-position:center}
+    .container{max-width:1100px;margin:14px auto;padding:0 18px}
+    .menu-cats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    .cat-btn{padding:8px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.06);background:white;cursor:pointer;font-weight:700}
+    .cat-btn.active{background:linear-gradient(90deg,var(--red),var(--yellow));color:white;border:0}
+    .menu-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .card{background:white;border-radius:12px;padding:12px;box-shadow:0 8px 22px rgba(0,0,0,0.06);display:flex;gap:12px;align-items:center}
+    .thumb{width:110px;height:88px;border-radius:10px;background-size:cover;background-position:center;flex-shrink:0}
+    .item-title{font-weight:800;margin:0}
+    .size{padding:6px 8px;border-radius:8px;border:1px dashed rgba(0,0,0,0.06);cursor:pointer;font-weight:700}
+    .size.selected{background:var(--red);color:white;border:0}
+    .add-btn{padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,var(--red),#e24c4c);color:white;border:0;cursor:pointer;font-weight:800}
+    .cart-btn{position:fixed;right:14px;bottom:14px;border-radius:999px;padding:14px 16px;display:flex;gap:8px;align-items:center;background:linear-gradient(90deg,var(--red),#e24c4c);color:white;z-index:60}
+    .cart-panel{position:fixed;right:18px;bottom:84px;width:360px;max-width:92%;background:white;border-radius:12px;padding:14px;box-shadow:var(--card-shadow);z-index:70;display:none;flex-direction:column;max-height:70vh;overflow:auto}
+    .cart-panel.show{display:flex}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;z-index:200}
+    .modal{background:white;padding:18px;border-radius:12px;width:100%;max-width:940px;max-height:90vh;overflow:auto}
+    footer{margin-top:28px;padding:26px 18px;background:linear-gradient(180deg,#fff8f2,#fff);border-top:1px solid rgba(0,0,0,0.03)}
+    @media(min-width:900px){ .menu-list{grid-template-columns:repeat(3,1fr)} .media{height:200px} }
+    @media(max-width:720px){ .menu-list{grid-template-columns:1fr} .media{width:100%;height:140px} .logo-wrap{width:48px;height:48px} }
+    .small-muted{font-size:13px;color:var(--muted)}
+    input[type="text"], input[type="number"], textarea, select {width:100%;padding:8px;border-radius:8px;border:1px solid #ddd;margin-top:6px}
+    .file-preview{width:80px;height:60px;border-radius:6px;background:#f6f6f6;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .admin-note{font-size:13px;color:#444;margin-top:6px}
+  </style>
+</head>
+<body>
+
+  <header class="nav">
+    <div class="brand">
+      <div class="logo-wrap" id="logoWrap" title="Click to change logo (admin only)">
+        <img id="logoImg" src="" alt="3 Bros" style="display:none">
+        <div id="logoText" style="color:white;font-weight:900;font-size:18px;padding:6px">3B</div>
+      </div>
+      <div>
+        <h1>3 Bros Pizza</h1>
+        <div class="small-muted">Hot & Fresh • Fast Delivery</div>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <!-- Admin controls hidden unless unlocked via shortcut -->
+      <div id="navAdminControls" style="display:none">
+        <button id="openAdminPanelBtn" class="btn ghost">Open Admin Panel</button>
+      </div>
+
+      <button id="loginBtn" class="btn ghost">Login / Guest</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div style="max-width:1100px;margin:0 auto">
+      <h2 class="hero-title">3 Bros Pizza — Taste the Legend</h2>
+      <div class="small-muted">Freshly baked pizzas, juicy burgers & crispy fries — delivered fast.</div>
+      <div class="slider" style="margin-top:12px">
+        <div class="slides" id="slides"></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <section>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 style="margin:0">Menu</h2>
+        <div class="small-muted"></div>
+      </div>
+
+      <div class="menu-cats" id="cats"></div>
+      <div class="menu-list" id="menuList"></div>
+    </section>
+  </main>
+
+  <button class="cart-btn" id="cartToggle">🛒 Cart <span id="cartCount" style="margin-left:8px;background:rgba(255,255,255,0.14);padding:4px 8px;border-radius:999px;font-weight:800">0</span></button>
+
+  <aside class="cart-panel" id="cartPanel" aria-hidden="true">
+    <h3 style="margin:0 0 8px 0">Your Cart</h3>
+    <div id="cartItems"></div>
+    <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div class="small-muted">Total</div>
+        <div style="font-weight:900;font-size:20px" id="cartTotal">PKR 0</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button id="clearCart" class="btn ghost">Clear</button>
+        <button id="checkoutBtn" class="btn">Checkout</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modal"></div>
+  </div>
+
+  <input type="file" id="logoFile" accept="image/*" style="display:none">
+  <input type="file" id="itemImageFile" accept="image/*" style="display:none">
+
+  <footer>
+    <div style="max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap">
+      <div>
+        <h3 style="margin:0">3 Bros Pizza</h3>
+        <div class="small-muted">Red, Yellow & Black vibes.</div>
+      </div>
+      <div style="display:flex;gap:18px;align-items:center">
+        <div>
+          <strong>Hours</strong>
+          <div class="small-muted">Check timings</div>
+        </div>
+        <div>
+          <strong>Address</strong>
+          <div class="small-muted">Your Street, Your City</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+<script>
+/* ============================
+   Admin locked site
+   Unlock: Ctrl+Shift+A -> password 2244
+   Flexible sizes: comma-separated
+   Admin UI hidden unless unlocked (session)
+   ============================ */
+
+/* Default / load */
+const DEFAULT_MENU = [
+  { id:'p1', category:'Pizzas', title:'Margherita', desc:'Classic cheese & tomato', img:'https://images.unsplash.com/photo-1548365328-9c5e9a6d3b39?q=80&w=800&auto=format&fit=crop', sizes:['S','M','L'], prices:{S:500,M:850,L:1200} },
+  { id:'p2', category:'Pizzas', title:'Pepperoni Blast', desc:'Pepperoni overload', img:'https://images.unsplash.com/photo-1601924582971-6b6c6bcb7b6b?q=80&w=800&auto=format&fit=crop', sizes:['S','M','L'], prices:{S:650,M:1000,L:1400} },
+  { id:'b1', category:'Burgers', title:'Cheesy Bacon Burger', desc:'Bacon & cheddar', img:'https://images.unsplash.com/photo-1606756793218-1c1b1d1b1a1a?q=80&w=800&auto=format&fit=crop', sizes:['Regular'], prices:{Regular:380} },
+  { id:'f1', category:'Fries', title:'Crispy Fries', desc:'Seasoned fries', img:'https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=800&auto=format&fit=crop', sizes:['S','M'], prices:{S:120,M:180} },
+  { id:'d1', category:'Drinks', title:'Cold Drink (Can)', desc:'Chilled can', img:'https://images.unsplash.com/photo-1561047029-3000e3d4d54c?q=80&w=800&auto=format&fit=crop', sizes:['Single'], prices:{Single:80} },
+];
+
+function loadMenu(){
+  try{ const raw = localStorage.getItem('menu3bros_v2'); if(raw) return JSON.parse(raw); } catch(e){ console.warn(e); }
+  return DEFAULT_MENU.slice();
+}
+function saveMenu(menu){ localStorage.setItem('menu3bros_v2', JSON.stringify(menu)); }
+
+/* state */
+let MENU = loadMenu();
+let state = {
+  adminUnlocked: sessionStorage.getItem('adminUnlocked') === '1',
+  user: JSON.parse(localStorage.getItem('user3bros')||'null'),
+  cart: JSON.parse(localStorage.getItem('cart3bros')||'[]'),
+  activeCategory: 'Pizzas'
+};
+
+/* DOM helpers */
+const $ = s => document.querySelector(s);
+
+/* Init logo if present */
+const logoImg = $('#logoImg'), logoText = $('#logoText');
+const savedLogo = localStorage.getItem('logo3bros');
+if(savedLogo){ logoImg.src = savedLogo; logoImg.style.display='block'; logoText.style.display='none'; }
+
+/* Logo click: admin only */
+$('#logoWrap').addEventListener('click', ()=>{
+  if(!state.adminUnlocked){ alert('Admin locked — press Ctrl+Shift+A to unlock'); return; }
+  const choice = confirm('Upload file? OK = upload, Cancel = paste URL');
+  if(choice) $('#logoFile').click();
+  else {
+    const url = prompt('Paste direct image URL:');
+    if(url){ logoImg.src = url; logoImg.style.display='block'; logoText.style.display='none'; localStorage.setItem('logo3bros', url); flash('Logo updated'); }
+  }
+});
+$('#logoFile').addEventListener('change', (e)=> {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader(); r.onload = ev => { logoImg.src = ev.target.result; logoImg.style.display='block'; logoText.style.display='none'; localStorage.setItem('logo3bros', ev.target.result); flash('Logo updated'); }; r.readAsDataURL(f);
+});
+
+/* Slider render (first 3) */
+function renderSlider(){
+  const slides = $('#slides'); slides.innerHTML='';
+  const featured = MENU.slice(0,3);
+  featured.forEach(it=>{
+    const div = document.createElement('div'); div.className='slide';
+    div.innerHTML = `<div class="media" style="background-image:url('${it.img||''}')"></div>
+      <div><h3 style="margin:0">${escape(it.title)}</h3><p class="small-muted">${escape(it.desc||'')}</p></div>`;
+    slides.appendChild(div);
+  });
+  let idx=0;
+  setInterval(()=>{ idx = (idx+1) % Math.max(1, featured.length); slides.style.transform = 'translateX(-'+(idx*100)+'%)'; },4500);
+}
+
+/* Categories & menu rendering */
+function renderCategories(){
+  const cats = ['All', ...Array.from(new Set(MENU.map(i=>i.category)))];
+  const catsEl = $('#cats'); catsEl.innerHTML='';
+  cats.forEach(c=>{
+    const btn = document.createElement('button'); btn.className='cat-btn'+(c===state.activeCategory?' active':''); btn.textContent=c;
+    btn.addEventListener('click', ()=>{ state.activeCategory = c; renderCategories(); renderMenu(); });
+    catsEl.appendChild(btn);
+  });
+}
+
+function renderMenu(){
+  const list = $('#menuList'); list.innerHTML='';
+  const items = MENU.filter(it => state.activeCategory==='All' ? true : it.category===state.activeCategory);
+  items.forEach(it=>{
+    const card = document.createElement('div'); card.className='card';
+    card.innerHTML = `
+      <div class="thumb" style="background-image:url('${it.img||''}')"></div>
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="item-title">${escape(it.title)}</div>
+            <div class="small-muted">${escape(it.desc||'')}</div>
+          </div>
+          <div style="text-align:right"><div class="small-muted">PKR</div></div>
+        </div>
+        <div class="size-row" data-id="${it.id}" style="margin-top:8px"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:center;gap:8px;align-items:center">
+        <button class="add-btn" data-id="${it.id}">Add</button>
+        <div id="adminActions-${it.id}" style="display:${state.adminUnlocked ? 'flex' : 'none'};gap:6px;margin-top:6px">
+          <button class="btn ghost" data-edit="${it.id}">Edit</button>
+          <button class="btn ghost" data-delete="${it.id}">Del</button>
+        </div>
+      </div>
+    `;
+    list.appendChild(card);
+
+    const sizeRow = card.querySelector('.size-row');
+    // Display sizes in order (if sizes array present)
+    const sizes = Array.isArray(it.sizes) && it.sizes.length ? it.sizes : Object.keys(it.prices || {});
+    sizes.forEach((s, idx)=>{
+      const price = it.prices && it.prices[s] ? it.prices[s] : 0;
+      if(Number(price) > 0){
+        const sz = document.createElement('div'); sz.className = 'size' + (idx===0?' selected':''); sz.textContent = `${s} • ${price}`; sz.dataset.size = s;
+        sz.addEventListener('click', ()=>{ Array.from(sizeRow.querySelectorAll('.size')).forEach(x=>x.classList.remove('selected')); sz.classList.add('selected'); });
+        sizeRow.appendChild(sz);
+      }
+    });
+
+    // add to cart
+    card.querySelector('.add-btn').addEventListener('click', ()=>{
+      const selected = sizeRow.querySelector('.size.selected');
+      const size = selected ? selected.dataset.size : (sizes[0] || null);
+      const price = it.prices && it.prices[size] ? it.prices[size] : 0;
+      if(!size || Number(price) <= 0){ alert('Selected size not available'); return; }
+      addToCart({ id: it.id, title: it.title, size, price, qty:1 });
+    });
+
+    // admin edit/delete (if unlocked)
+    if(state.adminUnlocked){
+      card.querySelector('[data-edit]').addEventListener('click', ()=> openItemEditor(it.id));
+      card.querySelector('[data-delete]').addEventListener('click', ()=> { if(confirm('Delete "'+it.title+'"?')){ MENU = MENU.filter(x=>x.id!==it.id); saveMenu(MENU); renderAll(); flash('Deleted'); } });
+    }
+  });
+}
+
+/* Cart */
+function saveCart(){ localStorage.setItem('cart3bros', JSON.stringify(state.cart)); updateCartUI(); }
+function addToCart(item){ const f = state.cart.find(x=>x.id===item.id && x.size===item.size); if(f) f.qty+=item.qty; else state.cart.push(item); saveCart(); flash('Added to cart'); }
+function updateCartUI(){
+  $('#cartCount').textContent = state.cart.reduce((s,i)=>s+i.qty,0);
+  const container = $('#cartItems'); container.innerHTML='';
+  if(state.cart.length===0){ container.innerHTML = '<div class="small-muted">Cart is empty</div>'; $('#cartTotal').textContent='PKR 0'; return; }
+  state.cart.forEach((ci, idx)=>{
+    const el = document.createElement('div'); el.style.padding='8px 0'; el.style.borderBottom='1px solid #f0f0f0';
+    el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center">
+      <div><strong>${escape(ci.title)}</strong><div class="small-muted">${escape(ci.size)}</div></div>
+      <div style="text-align:right"><div style="font-weight:800">PKR ${ci.price}</div><div class="small-muted">x${ci.qty}</div></div>
+    </div>
+    <div style="margin-top:8px;display:flex;gap:8px">
+      <button data-action="dec" data-idx="${idx}" class="btn ghost">-</button>
+      <button data-action="inc" data-idx="${idx}" class="btn ghost">+</button>
+      <button data-action="rem" data-idx="${idx}" class="btn" style="background:transparent;color:var(--red)">Remove</button>
+    </div>`;
+    container.appendChild(el);
+  });
+  container.querySelectorAll('[data-action]').forEach(btn=>{
+    btn.addEventListener('click', ()=> {
+      const idx = Number(btn.dataset.idx), action = btn.dataset.action;
+      if(action==='inc') state.cart[idx].qty++;
+      if(action==='dec'){ state.cart[idx].qty--; if(state.cart[idx].qty<=0) state.cart.splice(idx,1); }
+      if(action==='rem') state.cart.splice(idx,1);
+      saveCart();
+    });
+  });
+  const total = state.cart.reduce((s,i)=>s + (i.price * i.qty),0);
+  $('#cartTotal').textContent = 'PKR ' + total;
+}
+$('#clearCart').addEventListener('click', ()=>{ if(confirm('Clear cart?')){ state.cart=[]; saveCart(); flash('Cart cleared'); } });
+$('#cartToggle').addEventListener('click', ()=> $('#cartPanel').classList.toggle('show') );
+
+/* Flash */
+function flash(msg){ const el = document.createElement('div'); el.textContent = msg; Object.assign(el.style,{position:'fixed',left:'50%',bottom:'20px',transform:'translateX(-50%)',background:'var(--red)',color:'#fff',padding:'10px 16px',borderRadius:'999px',zIndex:9999}); document.body.appendChild(el); setTimeout(()=>el.remove(),1400); }
+
+/* Login/guest (same as before) */
+$('#loginBtn').addEventListener('click', ()=> openLogin());
+function openLogin(){
+  showModal(`<h3>Login or Guest Mode</h3>
+    <div style="margin-top:8px"><label class="small-muted">Phone (optional)</label><input id="phoneInput" placeholder="0300xxxxxxx"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="guestMode" class="btn ghost">Guest</button><button id="loginSubmit" class="btn">Login</button></div>
+    <div class="small-muted" style="margin-top:8px">Demo: no SMS sent.</div>`);
+  $('#guestMode').addEventListener('click', ()=>{ state.user={guest:true,name:'Guest'}; localStorage.setItem('user3bros', JSON.stringify(state.user)); closeModal(); flash('Guest'); });
+  $('#loginSubmit').addEventListener('click', ()=>{ const phone = $('#phoneInput').value.trim(); if(!phone){ alert('Enter phone or use Guest'); return; } state.user={guest:false,phone,name:'Customer'}; localStorage.setItem('user3bros', JSON.stringify(state.user)); closeModal(); flash('Logged in'); });
+}
+
+/* Checkout */
+$('#checkoutBtn').addEventListener('click', ()=> { if(state.cart.length===0){ alert('Cart empty'); return; } openCheckout(); });
+function openCheckout(){
+  const phonePref = (state.user && state.user.phone)? state.user.phone : '';
+  showModal(`<h3>Checkout</h3>
+    <div style="margin-top:8px"><label class="small-muted">Name</label><input id="cName" placeholder="Your name"></div>
+    <div style="margin-top:8px"><label class="small-muted">Phone</label><input id="cPhone" placeholder="0300xxxxxxx" value="${escape(phonePref)}"></div>
+    <div style="margin-top:8px"><label class="small-muted">Address</label><textarea id="cAddr" rows="3" placeholder="Address"></textarea></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button id="cancelCheckout" class="btn ghost">Cancel</button><button id="confirmCheckout" class="btn">Place Order</button></div>`);
+  $('#cancelCheckout').addEventListener('click', ()=> closeModal());
+  $('#confirmCheckout').addEventListener('click', ()=> {
+    const name = $('#cName').value.trim(), phone = $('#cPhone').value.trim(), addr = $('#cAddr').value.trim();
+    if(!name || !phone || !addr){ alert('Fill all'); return; }
+    const order = { id:'ORD'+Date.now(), customer:{name,phone,addr}, items:state.cart, total: state.cart.reduce((s,i)=>s+i.price*i.qty,0), createdAt:new Date().toISOString() };
+    const orders = JSON.parse(localStorage.getItem('orders3bros')||'[]'); orders.push(order); localStorage.setItem('orders3bros', JSON.stringify(orders));
+    state.cart = []; saveCart(); closeModal();
+    showModal(`<h3>Order Placed</h3><p class="small-muted">Order <strong>${order.id}</strong> placed. Owner will call to confirm.</p><div style="display:flex;justify-content:flex-end;margin-top:12px"><button id="doneOk" class="btn">OK</button></div>`);
+    $('#doneOk').addEventListener('click', ()=> closeModal());
+  });
+}
+
+/* Modal helpers */
+function showModal(html){ $('#modal').innerHTML = html; $('#modalBackdrop').style.display='flex'; document.body.style.overflow='hidden'; }
+function closeModal(){ $('#modalBackdrop').style.display='none'; document.body.style.overflow=''; }
+$('#modalBackdrop').addEventListener('click', (e)=> { if(e.target.id==='modalBackdrop') closeModal(); });
+
+/* Admin unlock: Ctrl+Shift+A triggers password prompt.
+   When unlocked, show navAdminControls and store session flag (sessionStorage).
+*/
+window.addEventListener('keydown', (e)=> {
+  if(e.ctrlKey && e.shiftKey && e.code === 'KeyA'){
+    const pass = prompt('Enter admin password:');
+    if(pass === null) return;
+    if(pass === '2244'){ state.adminUnlocked = true; sessionStorage.setItem('adminUnlocked','1'); flash('Admin unlocked'); showAdminNav(); openAdminPanel(); }
+    else alert('Wrong password');
+  }
+});
+
+function showAdminNav(){ $('#navAdminControls').style.display = 'block'; $('#openAdminPanelBtn').addEventListener('click', ()=> openAdminPanel()); }
+
+/* If session already unlocked on load */
+if(state.adminUnlocked) showAdminNav();
+
+/* Admin Panel (modal) */
+function openAdminPanel(){
+  if(!state.adminUnlocked){ alert('Admin locked'); return; }
+  const menuJson = JSON.stringify(MENU, null, 2);
+  showModal(`<h2>Admin Panel</h2>
+    <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+      <div style="flex:1;min-width:280px">
+        <h3 style="margin:6px 0">Add New Item</h3>
+        <label>Category</label><input id="newCategory" placeholder="Pizzas" />
+        <label style="margin-top:8px">Title</label><input id="newTitle" placeholder="Name" />
+        <label style="margin-top:8px">Description</label><input id="newDesc" placeholder="Short desc" />
+        <label style="margin-top:8px">Image URL (or upload)</label><input id="newImg" placeholder="https://..." />
+        <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+          <button id="uploadImgBtn" class="btn ghost">Upload image</button><div class="file-preview" id="newImgPreview">No</div>
+        </div>
+        <div style="margin-top:10px">
+          <label>Sizes (comma-separated)</label><input id="newSizes" placeholder="S,M,L  OR  Regular  OR  Single" />
+          <div class="admin-note">If you enter 1 value (e.g. Regular) the item will show one price. Enter matching prices below.</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <div style="flex:1"><label>Prices (comma order)</label><input id="newPrices" placeholder="500,900,1300" /></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+          <button id="addItemCancel" class="btn ghost">Cancel</button>
+          <button id="addItemSave" class="btn">Add Item</button>
+        </div>
+      </div>
+
+      <div style="flex:1.3;min-width:320px">
+        <h3 style="margin:6px 0">Existing Items</h3>
+        <div style="max-height:360px;overflow:auto;border:1px solid #f0f0f0;padding:6px;border-radius:8px" id="adminItemsList"></div>
+        <hr />
+        <h3 style="margin:6px 0">Quick JSON Editor</h3>
+        <textarea id="menuJson" style="width:100%;height:180px;padding:8px;border:1px solid #ddd;border-radius:8px;font-family:monospace">${menuJson}</textarea>
+        <div style="display:flex;gap:8px;justify-content:space-between;margin-top:8px">
+          <div><button id="exportMenu" class="btn ghost">Export JSON</button><button id="resetMenu" class="btn ghost">Reset Default</button></div>
+          <div style="display:flex;gap:8px"><button id="closeAdmin" class="btn ghost">Close</button><button id="saveMenuBtn" class="btn">Save All</button></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:12px" class="small-muted">Sizes and prices must match count. E.g. sizes: S,M,L  prices: 500,900,1300</div>
+  `);
+
+  // upload image for new item
+  $('#uploadImgBtn').addEventListener('click', ()=> $('#itemImageFile').click());
+  $('#itemImageFile').addEventListener('change', (e)=> {
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader(); r.onload = ev => { $('#newImg').value = ev.target.result; $('#newImgPreview').innerHTML = '<img src="'+ev.target.result+'" style="width:100%;height:100%;object-fit:cover"/>'; };
+    r.readAsDataURL(f);
+  });
+
+  $('#addItemCancel').addEventListener('click', ()=> {
+    $('#newCategory').value=''; $('#newTitle').value=''; $('#newDesc').value=''; $('#newImg').value=''; $('#newImgPreview').innerHTML='No'; $('#newSizes').value=''; $('#newPrices').value='';
+  });
+
+  $('#addItemSave').addEventListener('click', ()=> {
+    const category = $('#newCategory').value.trim() || 'Uncategorized';
+    const title = $('#newTitle').value.trim(); if(!title){ alert('Title required'); return; }
+    const desc = $('#newDesc').value.trim(); const img = $('#newImg').value.trim() || '';
+    const sizesRaw = $('#newSizes').value.split(',').map(s=>s.trim()).filter(Boolean);
+    const pricesRaw = $('#newPrices').value.split(',').map(s=>s.trim()).filter(Boolean).map(Number);
+    if(sizesRaw.length === 0){ alert('Enter at least one size (e.g. Regular or S,M,L)'); return; }
+    if(pricesRaw.length !== sizesRaw.length){ alert('Prices count must match sizes count'); return; }
+    const pricesObj = {}; sizesRaw.forEach((s,i)=>{ pricesObj[s] = Number(pricesRaw[i]) || 0; });
+    const item = { id: uid('i'), category, title, desc, img, sizes: sizesRaw, prices: pricesObj };
+    MENU.unshift(item); saveMenu(MENU); renderAll(); populateAdminItems(); flash('Item added'); 
+    $('#newCategory').value=''; $('#newTitle').value=''; $('#newDesc').value=''; $('#newImg').value=''; $('#newImgPreview').innerHTML='No'; $('#newSizes').value=''; $('#newPrices').value='';
+  });
+
+  $('#closeAdmin').addEventListener('click', ()=> closeModal());
+  $('#exportMenu').addEventListener('click', ()=> { const data = $('#menuJson').value; const blob = new Blob([data], {type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='menu3bros.json'; a.click(); URL.revokeObjectURL(url); });
+  $('#resetMenu').addEventListener('click', ()=> { if(confirm('Reset to default?')){ MENU = DEFAULT_MENU.slice(); saveMenu(MENU); renderAll(); $('#menuJson').value = JSON.stringify(MENU, null, 2); populateAdminItems(); flash('Reset'); } });
+  $('#saveMenuBtn').addEventListener('click', ()=> {
+    try{ const parsed = JSON.parse($('#menuJson').value); parsed.forEach(it=>{ if(!it.id) it.id = uid('i'); }); MENU = parsed; saveMenu(MENU); renderAll(); populateAdminItems(); flash('Saved'); } catch(e){ alert('JSON invalid: '+e.message); }
+  });
+
+  populateAdminItems();
+}
+
+/* Populate admin items list (with inline edit/delete) */
+function populateAdminItems(){
+  const container = $('#adminItemsList'); container.innerHTML = '';
+  MENU.forEach(it=>{
+    const div = document.createElement('div'); div.style.display='flex'; div.style.justifyContent='space-between'; div.style.alignItems='center'; div.style.padding='8px'; div.style.borderBottom='1px solid #f0f0f0';
+    const sizes = (Array.isArray(it.sizes) ? it.sizes : Object.keys(it.prices||{})).map(s => s+':'+(it.prices && it.prices[s] ? it.prices[s] : 0)).join(' ');
+    div.innerHTML = `<div><strong>${escape(it.title)}</strong><div class="small-muted">${escape(it.category)} • ${escape(sizes)}</div></div>
+      <div style="display:flex;gap:6px"><button class="btn ghost" data-edit="${it.id}">Edit</button><button class="btn ghost" data-delete="${it.id}">Del</button></div>`;
+    container.appendChild(div);
+  });
+  container.querySelectorAll('[data-edit]').forEach(btn=> btn.addEventListener('click', ()=> openItemEditor(btn.dataset.edit)));
+  container.querySelectorAll('[data-delete]').forEach(btn=> btn.addEventListener('click', ()=> { if(confirm('Delete?')){ MENU = MENU.filter(x=>x.id !== btn.dataset.delete); saveMenu(MENU); renderAll(); populateAdminItems(); flash('Deleted'); } }));
+}
+
+/* Item editor (admin) supports comma-separated sizes/prices */
+function openItemEditor(id){
+  const it = MENU.find(x=>x.id===id); if(!it) return alert('Not found');
+  showModal(`<h3>Edit Item</h3>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div style="flex:1;min-width:260px">
+        <label>Category</label><input id="editCat" value="${escape(it.category)}"/>
+        <label style="margin-top:8px">Title</label><input id="editTitle" value="${escape(it.title)}"/>
+        <label style="margin-top:8px">Description</label><input id="editDesc" value="${escape(it.desc||'')}"/>
+        <label style="margin-top:8px">Image URL or upload</label><input id="editImg" value="${escape(it.img||'')}"/>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button id="editUpload" class="btn ghost">Upload</button><div class="file-preview" id="editPreview">${it.img?'<img src="'+it.img+'" style="width:100%;height:100%;object-fit:cover"/>':'No'}</div></div>
+      </div>
+      <div style="flex:1;min-width:260px">
+        <label>Sizes (comma-separated)</label><input id="editSizes" value="${escape((it.sizes || Object.keys(it.prices || {})).join(','))}"/>
+        <label style="margin-top:8px">Prices (comma order)</label><input id="editPrices" value="${escape((it.sizes || Object.keys(it.prices||{})).map(s => it.prices && it.prices[s] ? it.prices[s] : '').join(','))}"/>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="cancelEdit" class="btn ghost">Cancel</button><button id="saveEdit" class="btn">Save</button></div>
+      </div>
+    </div>`);
+  $('#editUpload').addEventListener('click', ()=> $('#itemImageFile').click());
+  $('#itemImageFile').addEventListener('change', (e)=> {
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader(); r.onload = ev => { $('#editImg').value = ev.target.result; $('#editPreview').innerHTML = '<img src="'+ev.target.result+'" style="width:100%;height:100%;object-fit:cover"/>'; }; r.readAsDataURL(f);
+  });
+  $('#cancelEdit').addEventListener('click', ()=> closeModal());
+  $('#saveEdit').addEventListener('click', ()=> {
+    const category = $('#editCat').value.trim() || 'Uncategorized';
+    const title = $('#editTitle').value.trim(); if(!title){ alert('Title required'); return; }
+    const desc = $('#editDesc').value.trim(); const img = $('#editImg').value.trim();
+    const sizes = $('#editSizes').value.split(',').map(s=>s.trim()).filter(Boolean);
+    const prices = $('#editPrices').value.split(',').map(s=>s.trim()).filter(Boolean).map(Number);
+    if(sizes.length === 0){ alert('Enter at least one size'); return; }
+    if(prices.length !== sizes.length){ alert('Prices count must match sizes'); return; }
+    const pricesObj = {}; sizes.forEach((s,i)=> pricesObj[s] = Number(prices[i]) || 0 );
+    it.category = category; it.title = title; it.desc = desc; it.img = img; it.sizes = sizes; it.prices = pricesObj;
+    saveMenu(MENU); renderAll(); populateAdminItems(); closeModal(); flash('Saved');
+  });
+}
+
+/* Admin toggle: button visible only when unlocked (navAdminControls shown) */
+function openAdminPanel(){
+  if(!state.adminUnlocked) { alert('Locked'); return; }
+  showModal('Loading admin...');
+  setTimeout(()=> {
+    // call real admin creation
+    openAdminPanel(); // replaced immediately by actual function above due to naming; this is guarded in code to prevent recursion
+  }, 10);
+}
+
+/* Because of function name collision, directly call the modal builder above */
+function openAdminPanel(){
+  // reuse code block by calling the modal builder function: actually show via the same function used earlier
+  // For clarity, call the same openAdminPanel logic implemented earlier by invoking showModal with admin content
+  // We'll just call the function that builds admin modal: (we wrote it above as openAdminPanel) — avoid recursion by renaming
+}
+
+/* To avoid function name conflict, create admin builder here (call when unlocked) */
+function openAdminPanel(){
+  // Simpler: trigger click on hidden element that was created earlier in showAdminModal sequence.
+  // Instead, open the admin modal content by reusing the same code as showAdminModal inlined:
+  // For maintainability call showModal and then wire handlers similar to earlier implementation (we already included implementation earlier in code path when unlocking).
+  // But to keep code clear, simply call the function we used previously to build modal — that function was `openAdminPanel` itself originally.
+  // To avoid confusion, we'll implement the admin modal builder directly here:
+
+  const menuJson = JSON.stringify(MENU, null, 2);
+  showModal(`<h2>Admin Panel</h2>
+    <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+      <div style="flex:1;min-width:280px">
+        <h3 style="margin:6px 0">Add New Item</h3>
+        <label>Category</label><input id="newCategory" placeholder="Pizzas" />
+        <label style="margin-top:8px">Title</label><input id="newTitle" placeholder="Name" />
+        <label style="margin-top:8px">Description</label><input id="newDesc" placeholder="Short desc" />
+        <label style="margin-top:8px">Image URL (or upload)</label><input id="newImg" placeholder="https://..." />
+        <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button id="uploadImgBtn" class="btn ghost">Upload image</button><div class="file-preview" id="newImgPreview">No</div></div>
+        <div style="margin-top:10px"><label>Sizes (comma-separated)</label><input id="newSizes" placeholder="S,M,L  OR  Regular  OR  Single" /><div class="admin-note">If you enter 1 value (e.g. Regular) the item will show one price. Enter matching prices below.</div></div>
+        <div style="display:flex;gap:8px;margin-top:8px"><div style="flex:1"><label>Prices (comma order)</label><input id="newPrices" placeholder="500,900,1300" /></div></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button id="addItemCancel" class="btn ghost">Cancel</button><button id="addItemSave" class="btn">Add Item</button></div>
+      </div>
+      <div style="flex:1.3;min-width:320px">
+        <h3 style="margin:6px 0">Existing Items</h3>
+        <div style="max-height:360px;overflow:auto;border:1px solid #f0f0f0;padding:6px;border-radius:8px" id="adminItemsList"></div>
+        <hr />
+        <h3 style="margin:6px 0">Quick JSON Editor</h3>
+        <textarea id="menuJson" style="width:100%;height:180px;padding:8px;border:1px solid #ddd;border-radius:8px;font-family:monospace">${menuJson}</textarea>
+        <div style="display:flex;gap:8px;justify-content:space-between;margin-top:8px"><div><button id="exportMenu" class="btn ghost">Export JSON</button><button id="resetMenu" class="btn ghost">Reset Default</button></div><div style="display:flex;gap:8px"><button id="closeAdmin" class="btn ghost">Close</button><button id="saveMenuBtn" class="btn">Save All</button></div></div>
+      </div>
+    </div>
+    <div style="margin-top:12px" class="small-muted">Sizes and prices must match count. E.g. sizes: S,M,L  prices: 500,900,1300</div>
+  `);
+
+  // wire up handlers (same as previous admin modal wiring)
+  $('#uploadImgBtn').addEventListener('click', ()=> $('#itemImageFile').click());
+  $('#itemImageFile').addEventListener('change', (e)=> { const f = e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=ev=>{ $('#newImg').value=ev.target.result; $('#newImgPreview').innerHTML='<img src="'+ev.target.result+'" style="width:100%;height:100%;object-fit:cover"/>'; }; r.readAsDataURL(f); });
+  $('#addItemCancel').addEventListener('click', ()=> { $('#newCategory').value=''; $('#newTitle').value=''; $('#newDesc').value=''; $('#newImg').value=''; $('#newImgPreview').innerHTML='No'; $('#newSizes').value=''; $('#newPrices').value=''; });
+  $('#addItemSave').addEventListener('click', ()=> {
+    const category = $('#newCategory').value.trim() || 'Uncategorized';
+    const title = $('#newTitle').value.trim(); if(!title){ alert('Title required'); return; }
+    const desc = $('#newDesc').value.trim(); const img = $('#newImg').value.trim() || '';
+    const sizesRaw = $('#newSizes').value.split(',').map(s=>s.trim()).filter(Boolean);
+    const pricesRaw = $('#newPrices').value.split(',').map(s=>s.trim()).filter(Boolean).map(Number);
+    if(sizesRaw.length === 0){ alert('Enter at least one size'); return; }
+    if(pricesRaw.length !== sizesRaw.length){ alert('Prices count must match sizes count'); return; }
+    const pricesObj = {}; sizesRaw.forEach((s,i)=> pricesObj[s] = Number(pricesRaw[i]) || 0 );
+    const item = { id: uid('i'), category, title, desc, img, sizes: sizesRaw, prices: pricesObj };
+    MENU.unshift(item); saveMenu(MENU); renderAll(); populateAdminItems(); flash('Added'); $('#newCategory').value=''; $('#newTitle').value=''; $('#newDesc').value=''; $('#newImg').value=''; $('#newImgPreview').innerHTML='No'; $('#newSizes').value=''; $('#newPrices').value='';
+  });
+
+  $('#closeAdmin').addEventListener('click', ()=> closeModal());
+  $('#exportMenu').addEventListener('click', ()=> { const data = $('#menuJson').value; const blob = new Blob([data], {type:'application/json'}); const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='menu3bros.json'; a.click(); URL.revokeObjectURL(url); });
+  $('#resetMenu').addEventListener('click', ()=> { if(confirm('Reset to default?')){ MENU = DEFAULT_MENU.slice(); saveMenu(MENU); renderAll(); $('#menuJson').value = JSON.stringify(MENU, null, 2); populateAdminItems(); flash('Reset'); } });
+  $('#saveMenuBtn').addEventListener('click', ()=> { try{ const parsed = JSON.parse($('#menuJson').value); parsed.forEach(it=>{ if(!it.id) it.id = uid('i'); }); MENU = parsed; saveMenu(MENU); renderAll(); populateAdminItems(); flash('Saved'); } catch(e){ alert('JSON error: '+e.message); } });
+
+  populateAdminItems();
+}
+
+/* populate admin items */
+function populateAdminItems(){
+  const cont = $('#adminItemsList'); cont.innerHTML = '';
+  MENU.forEach(it=>{
+    const sizes = (Array.isArray(it.sizes) && it.sizes.length ? it.sizes : Object.keys(it.prices||{})).map(s => s+':'+(it.prices && it.prices[s] ? it.prices[s] : 0)).join(' ');
+    const row = document.createElement('div'); row.style.display='flex'; row.style.justifyContent='space-between'; row.style.alignItems='center'; row.style.padding='8px'; row.style.borderBottom='1px solid #f6f6f6';
+    row.innerHTML = `<div><strong>${escape(it.title)}</strong><div class="small-muted">${escape(it.category)} • ${escape(sizes)}</div></div>
+      <div style="display:flex;gap:6px"><button class="btn ghost" data-edit="${it.id}">Edit</button><button class="btn ghost" data-delete="${it.id}">Del</button></div>`;
+    cont.appendChild(row);
+  });
+  cont.querySelectorAll('[data-edit]').forEach(btn=> btn.addEventListener('click', ()=> openItemEditor(btn.dataset.edit)));
+  cont.querySelectorAll('[data-delete]').forEach(btn=> btn.addEventListener('click', ()=> { if(confirm('Delete?')){ MENU = MENU.filter(x=>x.id !== btn.dataset.delete); saveMenu(MENU); renderAll(); populateAdminItems(); flash('Deleted'); } }));
+}
+
+/* Utilities */
+function uid(p='id'){ return p + Math.random().toString(36).slice(2,9); }
+function escape(s){ if(s === null || s === undefined) return ''; return String(s).replace(/[&<>"']/g,m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]); }
+
+/* initial render */
+function renderAll(){ renderSlider(); renderCategories(); renderMenu(); updateCartUI(); if(state.adminUnlocked) showAdminNav(); }
+renderAll();
+
+/* show admin nav controls */
+function showAdminNav(){ document.getElementById('navAdminControls').style.display = 'block'; document.getElementById('openAdminPanelBtn').addEventListener('click', ()=> openAdminPanel()); }
+
+/* if unlocked from previous session (sessionStorage) */
+if(sessionStorage.getItem('adminUnlocked') === '1'){ state.adminUnlocked = true; showAdminNav(); }
+
+/* expose debug helpers */
+window.__3bros = { MENU, state, saveMenu };
+
+/* orders note: view via console: JSON.parse(localStorage.getItem('orders3bros')||'[]') */
+</script>
+
+</body>
+</html>
